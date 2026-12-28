@@ -12,17 +12,19 @@
 <canvas id="view" aria-label="시계 작업실. 끌어서 둘러보고 눌러서 살펴봅니다"></canvas>
 <div id="fade"></div><div id="bars"></div><div id="line" role="status"></div>
 <div id="hud" hidden>
+  <div id="doors"></div><div id="tip" hidden></div>
   <div id="say" role="status"><p></p><button id="act" hidden></button></div>
   <nav><button id="back" hidden>뒤로</button><button id="erase" hidden>지우기</button><button id="files">서류</button><button id="report">보고서</button><button id="hint">힌트</button><button id="sound">소리 켜짐</button></nav>
 </div>
-<section id="desk" hidden aria-label="서류"><header><h2 id="ptitle"></h2><button id="shut">닫기</button></header><div id="page" tabindex="0"><canvas id="sheet"></canvas></div><div id="strip"></div></section>
-<section id="form" hidden aria-label="조사 보고서"><form><header><h2>조사 보고서</h2><button type="button" id="formshut">닫기</button></header><div id="asks"></div><p id="verdict" role="status"></p><button class="main" type="submit">보고서 보내기</button></form></section>
+<section id="desk" hidden aria-label="서류"><header><h2 id="ptitle"></h2><button id="shut" class="main">닫기</button></header><div id="page"><canvas id="sheet"></canvas></div><div id="acts"><button id="minus" aria-label="작게">－</button><button id="plus" aria-label="크게">＋</button><button id="extra" hidden></button></div><div id="strip"></div></section>
+<section id="form" hidden aria-label="조사 보고서"><form><header><h2>조사 보고서</h2><button type="button" id="formshut">닫기</button></header><div id="asks"></div><p id="verdict" role="status"></p><button class="main" type="submit">보고서 보내기</button> <button type="button" id="formhint">힌트</button></form></section>
+<section id="tips" hidden aria-label="힌트"><div><header><h2>힌트</h2><button id="tipshut">닫기</button></header><div id="topics"></div><div id="tipbody"></div></div></section>
 <main id="intro">
   <h1>서른 시간</h1>
   <p>비 오는 일요일 밤, 연락이 끊긴 시계 수리공의 작업실.<br>남은 흔적을 읽고 무슨 일이 있었는지 밝히세요.</p>
   <div id="loading"><div class="track"><div id="bar"></div></div><span id="loadmsg">불러오는 중</span></div>
   <button id="start" class="main" hidden>들어가기</button><button id="fresh" hidden>처음부터</button>
-  <small>약 20분. 화면을 끌어 둘러보고, 물건을 눌러 가까이 보세요.</small>
+  <small>약 20분. 화면을 끌어 둘러보고, 노란 버튼을 눌러 다가가세요.</small>
 </main>
 <main id="end" hidden><h1>조사 끝</h1><p id="result"></p><button id="again" class="main">처음 화면으로</button></main>
 <script type="module" src="/play.ts"></script>

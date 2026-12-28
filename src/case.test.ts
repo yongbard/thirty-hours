@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { LOCKS, NEED, REPORT, TASKS, has, load, newPlay, nextTask, ready, wrong } from './case';
+import { INTRO, LOCKS, NEED, REPORT, TASKS, has, load, newPlay, lackOf, nextTask, ready, wrong } from './case';
 import { CUSTODY, FAKE, LOG, PAPERS, REAL, SAID } from './papers';
 import { SHOTS } from './spots';
 /** 캔버스 없이 서류에 적힌 글만 모은다 */
@@ -8,9 +8,13 @@ test('힌트가 가리키는 순서대로 끝까지 간다', () => { const s = n
 test('자물쇠의 답이 서류에 있다', () => { expect(words('license')).toContain(`세운로 ${LOCKS.drawer}, 304호`); expect(words('contract')).toContain(`-${LOCKS.panel}`); expect(words('tag0001')).toContain(`${Number(LOCKS.safe.slice(0, 2))}월 ${Number(LOCKS.safe.slice(2))}일`); });
 test('숨긴 시계는 장부에 없는 번호 하나다', () => { const n = CUSTODY.map(c => c[0]); expect(n).not.toContain('4483'); expect(n).toContain('4482'); expect(n).toContain('4484'); });
 test('멈춘 시계에서 서른 시간을 거스르면 카드 1번이 나간 때다', () => { const out = LOG.find(l => l[3] === '카드 1' && l[2] === '설정')![1].split(':').map(Number), left = ((3 * 60 + 20 - 30 * 60) % 1440 + 1440) % 1440; expect(left).toBe(21 * 60 + 20); expect(Math.abs(out[0] * 60 + out[1] - left)).toBeLessThan(6); expect(REPORT[0].o[REPORT[0].a]).toContain('9시 20분'); });
-test('11시 통화는 있을 수 없다: 그때 작업실에는 아무도 없었다', () => { const thu = LOG.filter(l => l[0].endsWith('목')); expect(thu[1][2]).toBe('설정'); expect(thu[1][1] < '23:00' && thu[2][1] > '23:00').toBe(true); expect(SAID[REPORT[2].a]).toContain('금고'); expect(words('claim')).toContain('금고까지'); });
+test('11시 통화는 있을 수 없다: 그때 작업실에는 아무도 없었다', () => { const thu = LOG.filter(l => l[0].endsWith('목')); expect(thu[1][2]).toBe('설정'); expect(thu[1][1] < '23:00' && thu[2][1] > '23:00').toBe(true); expect(SAID[REPORT[3].a]).toContain('금고'); expect(REPORT[2].o[REPORT[2].a]).toContain('거짓'); expect(words('claim')).toContain('금고까지'); });
 test('감정서 번호와 시계 번호가 다르다', () => { expect(words('cert')).toContain(REAL); expect(FAKE).not.toBe(REAL); expect([...FAKE].sort().join()).toBe([...REAL].sort().join()); });
 test('달력의 요일이 맞다', () => { expect(new Date(2026, 9, 22).getDay()).toBe(4); expect(new Date(2026, 9, 25).getDay()).toBe(0); });
-test('보고서 채점', () => { expect(wrong(REPORT.map(r => r.a))).toBe(0); expect(wrong([-1, -1, -1, -1, -1])).toBe(5); });
-test('저장: 망가진 것은 버린다', () => { const s = newPlay(); s.done.push('ledger'); expect(load(JSON.stringify(s))).toEqual(s); for (const bad of ['', '{}', '{"done":[1]}', JSON.stringify({ ...s, answers: [0] })]) expect(load(bad)).toBeNull(); });
+test('보고서 채점', () => { expect(wrong(REPORT.map(r => r.a))).toBe(0); expect(wrong(REPORT.map(() => -1))).toBe(REPORT.length); });
+test('저장: 망가진 것은 버린다', () => { const s = newPlay(); s.done.push('ledger'); expect(load(JSON.stringify(s))).toEqual(s); for (const bad of ['', '{}', '{"done":[1]}', JSON.stringify({ ...s, answers: ['0'] })]) expect(load(bad)).toBeNull(); });
 test('카메라 자리 이름이 겹치지 않는다', () => expect(new Set(SHOTS.map(s => s.id)).size).toBe(SHOTS.length));
+test('나간 시각은 멈춘 시계로만 알 수 있다', () => { for (const id of Object.keys(PAPERS)) expect(words(id), id).not.toContain('21:24'); expect(words('claim')).not.toContain('세운로'); });
+test('처음에 읽을 것은 하나씩 나온다', () => { expect(INTRO.length).toBeLessThanOrEqual(2); const s = newPlay(), open = () => TASKS.filter(t => !has(s, t.id) && has(s, ...t.needs)).map(t => t.id); expect(open()).toEqual(['claim']); s.done.push('claim'); expect(open()).toEqual(['ledger']); });
+test('못 쓰는 문항은 지금 갈 수 있는 곳을 알려 준다', () => { const s = newPlay(); expect(lackOf(s, REPORT[4])).toEqual(['책상 위']); s.done.push('claim', 'ledger'); expect(lackOf(s, REPORT[1])).toEqual(['책상 서랍']); expect(lackOf(s, REPORT[5])).toEqual(['오른쪽 벽']); s.done.push('calendar'); expect(lackOf(s, REPORT[5])).toEqual([]); });
+test('문항이 늘기 전 저장도 이어서 한다', () => { const old = { ...newPlay(), done: ['ledger'], answers: [1, 2, 3, 2, 2] }; expect(load(JSON.stringify(old))).toEqual({ ...old, answers: REPORT.map(() => -1) }); });
