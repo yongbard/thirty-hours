@@ -1,0 +1,8 @@
+// 굽기 전 미리보기. 실행: node src/tools/shoot.mjs {자리 이름들, 쉼표} {크기} {표본 수} (개발 서버 5174)
+import puppeteer from 'puppeteer-core'; import fs from 'node:fs';
+const { SHOTS, PANO, FOV } = await import('../spots.ts'), [ids = 'pano', size = '900', samples = '60', exp = ''] = process.argv.slice(2);
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', protocolTimeout: 600000, args: ['--enable-unsafe-webgpu', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+fs.mkdirSync('data/try', { recursive: true }); const list = ids.split(',').map(id => (id.startsWith('pano') ? { id, at: PANO, dir: { pano: [0, -.12, -1], panoL: [-1, -.12, 0], panoR: [1, -.12, 0], panoB: [0, -.12, 1] }[id], fov: 72 } : { ...SHOTS.find(s => s.id === id), fov: FOV }));
+for (const st of new Set(list.map(s => s.state ?? ''))) { const p = await b.newPage(); p.on('pageerror', e => console.log('오류', e.message)); p.on('console', m => ['error', 'warn', 'info'].includes(m.type()) && console.log(m.text().slice(0, 300))); await p.goto(`http://localhost:5174/bake.html?state=${st}${exp && '&exp=' + exp}`); await p.waitForFunction('window.ready', { timeout: 90000 });
+  for (const s of list.filter(s => (s.state ?? '') === st)) { const w = Number(size), h = s.dir ? Math.round(w * .7) : w; const r = await p.evaluate(o => window.shoot(o), { ...s, w, h, samples: Number(samples) }); fs.writeFileSync(`data/try/${s.id}.png`, Buffer.from(r.url.split(',')[1], 'base64')); console.log(s.id, '준비', r.compile, 'ms, 굽기', r.ms, 'ms'); } await p.close(); }
+await b.close();
