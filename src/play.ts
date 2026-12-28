@@ -21,6 +21,8 @@ await fonts();
 const st = await buildStage($<HTMLCanvasElement>('view'), params, f => { $('bar').style.width = `${f * 100}%`; }).catch(e => { $('loadmsg').textContent = '불러오지 못했어요. 새로고침해 주세요.'; throw e; });
 const { camera, scene, U } = st, saved = store.get(); let s: Play = saved ?? newPlay();
 addEventListener('resize', st.resize);
+// 폰이 메모리가 모자라 그래픽을 끊으면 검은 화면으로 두지 않고 다시 연다. 저장한 곳에서 이어진다
+$('view').addEventListener('webglcontextlost', () => { const again = () => { if (!document.hidden && performance.now() > 10000) location.reload(); }; again(); document.addEventListener('visibilitychange', again); });
 
 // ── 카메라 ─────────────────────────────────────────────
 type Spot = string; // 'room' 이거나 SHOTS 의 이름
